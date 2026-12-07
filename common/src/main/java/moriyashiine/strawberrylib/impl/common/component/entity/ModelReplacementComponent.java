@@ -27,6 +27,7 @@ public class ModelReplacementComponent implements AutoSyncedComponent, CommonTic
 
 	private final Player obj;
 	private final List<ReplacementType> replacementTypes = new ArrayList<>();
+	private boolean playsAmbientSound = false;
 	private int ambientSoundTime = 0, replacementId = AWAITING_ID;
 
 	@Nullable
@@ -40,6 +41,7 @@ public class ModelReplacementComponent implements AutoSyncedComponent, CommonTic
 	public void readData(ValueInput input) {
 		replacementTypes.clear();
 		replacementTypes.addAll(input.read("ReplacementTypes", ReplacementType.CODEC.listOf()).orElse(List.of()));
+		playsAmbientSound = input.getBooleanOr("PlaysAmbientSound", false);
 		ambientSoundTime = input.getIntOr("AmbientSoundTime", 0);
 		replacementId = input.getIntOr("ReplacementId", AWAITING_ID);
 	}
@@ -47,6 +49,7 @@ public class ModelReplacementComponent implements AutoSyncedComponent, CommonTic
 	@Override
 	public void writeData(ValueOutput output) {
 		output.store("ReplacementTypes", ReplacementType.CODEC.listOf(), replacementTypes);
+		output.putBoolean("PlaysAmbientSound", false);
 		output.putInt("AmbientSoundTime", ambientSoundTime);
 		output.putInt("ReplacementId", replacementId);
 	}
@@ -64,6 +67,7 @@ public class ModelReplacementComponent implements AutoSyncedComponent, CommonTic
 						}
 						living.setId(AWAITING_ID);
 						replacement = living;
+						playsAmbientSound = replacementTypes.getFirst().playsAmbientSound();
 						obj.refreshDimensions();
 					} else {
 						StrawberryLib.LOGGER.error("Entity Type '{}' is not a living entity, cannot replace player model.", replacementType);
@@ -72,6 +76,7 @@ public class ModelReplacementComponent implements AutoSyncedComponent, CommonTic
 			} else {
 				if (replacementType == null || obj.level() != replacement.level() || replacement.getType() != replacementType) {
 					replacement = null;
+					playsAmbientSound = false;
 					ambientSoundTime = 0;
 					replacementId = AWAITING_ID;
 					obj.refreshDimensions();
@@ -96,7 +101,7 @@ public class ModelReplacementComponent implements AutoSyncedComponent, CommonTic
 	@Override
 	public void serverTick() {
 		tick();
-		if (obj.slib$exists() && replacement instanceof Mob mob && mob.getAmbientSound() != null && mob.getRandom().nextInt(1000) < ++ambientSoundTime) {
+		if (obj.slib$exists() && playsAmbientSound && replacement instanceof Mob mob && mob.getAmbientSound() != null && mob.getRandom().nextInt(1000) < ++ambientSoundTime) {
 			resetAmbientSoundTime(mob);
 			if (!obj.isSilent()) {
 				SLibUtils.playAnchoredSound(obj, mob.getAmbientSound());
@@ -112,8 +117,8 @@ public class ModelReplacementComponent implements AutoSyncedComponent, CommonTic
 		return replacementTypes.stream().anyMatch(replacementType -> replacementType.type() == type);
 	}
 
-	public void addReplacementType(EntityType<?> type, int priority) {
-		replacementTypes.add(new ReplacementType(type, priority));
+	public void addReplacementType(EntityType<?> type, boolean playsAmbientSound, int priority) {
+		replacementTypes.add(new ReplacementType(type, playsAmbientSound, priority));
 		replacementTypes.sort(Comparator.comparingInt(ReplacementType::priority));
 	}
 
@@ -186,9 +191,10 @@ public class ModelReplacementComponent implements AutoSyncedComponent, CommonTic
 		void copyData(Player player, LivingEntity replacement);
 	}
 
-	private record ReplacementType(EntityType<?> type, int priority) {
+	private record ReplacementType(EntityType<?> type, boolean playsAmbientSound, int priority) {
 		private static final Codec<ReplacementType> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				EntityType.CODEC.fieldOf("entity_type").forGetter(ReplacementType::type),
+				Codec.BOOL.fieldOf("plays_ambient_sound").forGetter(ReplacementType::playsAmbientSound),
 				Codec.INT.fieldOf("priority").forGetter(ReplacementType::priority)
 		).apply(instance, ReplacementType::new));
 	}

@@ -42,16 +42,24 @@ public final class SLibUtils {
 		return StrawberryLibEntityComponents.MODEL_REPLACEMENT.get(player).hasReplacementType(type);
 	}
 
-	public static void addModelReplacementType(Player player, EntityType<?> type, int priority) {
+	public static void addModelReplacementType(Player player, EntityType<?> type, boolean playsAmbientSound, int priority) {
 		ModelReplacementComponent modelReplacement = StrawberryLibEntityComponents.MODEL_REPLACEMENT.get(player);
-		modelReplacement.addReplacementType(type, priority);
+		modelReplacement.addReplacementType(type, playsAmbientSound, priority);
 		if (!player.level().isClientSide()) {
 			modelReplacement.sync();
 		}
 	}
 
+	public static void addModelReplacementType(Player player, EntityType<?> type, boolean playsAmbientSound) {
+		addModelReplacementType(player, type, playsAmbientSound, 1000);
+	}
+
+	public static void addModelReplacementType(Player player, EntityType<?> type, int priority) {
+		addModelReplacementType(player, type, true, priority);
+	}
+
 	public static void addModelReplacementType(Player player, EntityType<?> type) {
-		addModelReplacementType(player, type, 1000);
+		addModelReplacementType(player, type, true);
 	}
 
 	public static void removeModelReplacementType(Player player, EntityType<?> type) {
