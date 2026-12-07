@@ -1,4 +1,10 @@
 ------------------------------------------------------
+Version 26.3-r2
+------------------------------------------------------
+- model replacements can now decide if they want ambient sounds to play
+  - players with existing model replacements will have them removed, but they can be safely reapplied
+
+------------------------------------------------------
 Version 26.3-r1
 ------------------------------------------------------
 - update to 26.3
