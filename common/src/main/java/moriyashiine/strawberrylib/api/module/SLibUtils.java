@@ -32,6 +32,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Optional;
+
 public final class SLibUtils {
 	@Nullable
 	public static LivingEntity getModelReplacement(Player player) {
@@ -238,7 +240,23 @@ public final class SLibUtils {
 		entity.level().playSound(null, entity.blockPosition(), sound, entity.getSoundSource(), volume, pitch);
 	}
 
+	public static void playSound(Entity entity, Holder<SoundEvent> sound, float volume, float pitch) {
+		playSound(entity, sound.value(), volume, pitch);
+	}
+
+	public static void playSound(Entity entity, Optional<Holder<SoundEvent>> sound, float volume, float pitch) {
+		playSound(entity, sound.get().value(), volume, pitch);
+	}
+
 	public static void playSound(Entity entity, SoundEvent sound) {
+		playSound(entity, sound, 1, 1);
+	}
+
+	public static void playSound(Entity entity, Holder<SoundEvent> sound) {
+		playSound(entity, sound, 1, 1);
+	}
+
+	public static void playSound(Entity entity, Optional<Holder<SoundEvent>> sound) {
 		playSound(entity, sound, 1, 1);
 	}
 
