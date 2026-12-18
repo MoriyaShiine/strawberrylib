@@ -6,10 +6,9 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import moriyashiine.strawberrylib.impl.common.component.entity.StoredEquipmentComponent;
 import moriyashiine.strawberrylib.impl.common.init.StrawberryLibEntityComponents;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -34,41 +33,41 @@ public class HudMixin {
 		return storedOffHandStack.isEmpty() ? original : storedOffHandStack;
 	}
 
-	@WrapOperation(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 0))
-	private void slib$preventEquipmentUsageMainHand(Hud instance, GuiGraphicsExtractor graphics, int x, int y, DeltaTracker deltaTracker, Player player, ItemStack itemStack, int seed, Operation<Void> original, @Local(name = "i") int i) {
+	@WrapOperation(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 0))
+	private void slib$preventEquipmentUsageMainHand(Hud instance, GuiGraphicsExtractor graphics, int x, int y, Player player, ItemStack itemStack, int seed, Operation<Void> original, @Local(name = "i") int i) {
 		StoredEquipmentComponent storedEquipment = StrawberryLibEntityComponents.STORED_EQUIPMENT.get(player);
 		if (storedEquipment.getHotbarIndex() == i) {
 			itemStack = storedEquipment.getStoredStack(EquipmentSlot.MAINHAND);
 			renderBlocked = true;
 		}
-		original.call(instance, graphics, x, y, deltaTracker, player, itemStack, seed);
+		original.call(instance, graphics, x, y, player, itemStack, seed);
 	}
 
-	@WrapOperation(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 1))
-	private void slib$preventEquipmentUsageOffHandLeft(Hud instance, GuiGraphicsExtractor graphics, int x, int y, DeltaTracker deltaTracker, Player player, ItemStack itemStack, int seed, Operation<Void> original) {
+	@WrapOperation(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 1))
+	private void slib$preventEquipmentUsageOffHandLeft(Hud instance, GuiGraphicsExtractor graphics, int x, int y, Player player, ItemStack itemStack, int seed, Operation<Void> original) {
 		ItemStack storedOffHandStack = StrawberryLibEntityComponents.STORED_EQUIPMENT.get(player).getStoredStack(EquipmentSlot.OFFHAND);
 		if (!storedOffHandStack.isEmpty()) {
 			itemStack = storedOffHandStack;
 			renderBlocked = true;
 		}
-		original.call(instance, graphics, x, y, deltaTracker, player, itemStack, seed);
+		original.call(instance, graphics, x, y, player, itemStack, seed);
 	}
 
-	@WrapOperation(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 2))
-	private void slib$preventEquipmentUsageOffHandRight(Hud instance, GuiGraphicsExtractor graphics, int x, int y, DeltaTracker deltaTracker, Player player, ItemStack itemStack, int seed, Operation<Void> original) {
+	@WrapOperation(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 2))
+	private void slib$preventEquipmentUsageOffHandRight(Hud instance, GuiGraphicsExtractor graphics, int x, int y, Player player, ItemStack itemStack, int seed, Operation<Void> original) {
 		ItemStack storedOffHandStack = StrawberryLibEntityComponents.STORED_EQUIPMENT.get(player).getStoredStack(EquipmentSlot.OFFHAND);
 		if (!storedOffHandStack.isEmpty()) {
 			itemStack = storedOffHandStack;
 			renderBlocked = true;
 		}
-		original.call(instance, graphics, x, y, deltaTracker, player, itemStack, seed);
+		original.call(instance, graphics, x, y, player, itemStack, seed);
 	}
 
 	@Inject(method = "extractSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V"))
-	private void slib$preventEquipmentUsage(GuiGraphicsExtractor graphics, int x, int y, DeltaTracker deltaTracker, Player player, ItemStack itemStack, int seed, CallbackInfo ci) {
+	private void slib$preventEquipmentUsage(GuiGraphicsExtractor graphics, int x, int y, Player player, ItemStack itemStack, int seed, CallbackInfo ci) {
 		if (renderBlocked) {
 			renderBlocked = false;
-			graphics.blit(RenderPipelines.GUI_TEXTURED, BLOCKED_SPRITE, x, y, 0, 0, 16, 16, 16, 16, 16, 16, 0x7FFFFFFF);
+			graphics.blit(GuiPipeline.TEXTURED, BLOCKED_SPRITE, x, y, 0, 0, 16, 16, 16, 16, 16, 16, 0x7FFFFFFF);
 		}
 	}
 }

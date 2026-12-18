@@ -1,7 +1,9 @@
 package moriyashiine.strawberrylib.impl.client.supporter.objects.records;
 
 import moriyashiine.strawberrylib.impl.common.StrawberryLib;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
+import net.minecraft.client.renderer.pipeline.variant.ItemRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -48,7 +50,7 @@ public record GlintLayers(
 
 		Function<Identifier, RenderType> armorCutoutNoCullGlint = Util.memoize(
 				texture -> {
-					RenderSetup state = RenderSetup.builder(RenderPipelines.ARMOR_CUTOUT_NO_CULL_GLINT)
+					RenderSetup state = RenderSetup.nonOitBuilder(RenderPipelines.entity(new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.ARMOR_CUTOUT_NO_CULL_GLINT, null)))
 							.withTexture("Sampler0", texture)
 							.withTexture("GlintSampler", armorId)
 							.setTextureTransform(TextureTransform.ARMOR_ENTITY_GLINT_TEXTURING)
@@ -63,7 +65,7 @@ public record GlintLayers(
 		);
 		Function<Identifier, RenderType> entitySolidGlint = Util.memoize(
 				texture -> {
-					RenderSetup state = RenderSetup.builder(RenderPipelines.ENTITY_SOLID_GLINT)
+					RenderSetup state = RenderSetup.nonOitBuilder(RenderPipelines.entity(new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.SOLID_GLINT, null)))
 							.withTexture("Sampler0", texture)
 							.withTexture("GlintSampler", itemId)
 							.setTextureTransform(TextureTransform.ENTITY_GLINT_TEXTURING)
@@ -77,7 +79,7 @@ public record GlintLayers(
 		);
 		Function<Identifier, RenderType> itemCutoutGlint = Util.memoize(
 				texture -> {
-					RenderSetup state = RenderSetup.builder(RenderPipelines.ITEM_CUTOUT_GLINT)
+					RenderSetup state = RenderSetup.nonOitBuilder(RenderPipelines.item(new RenderPipelines.ItemParameters(ItemRenderPipelineVariant.CUTOUT_GLINT, null)))
 							.withTexture("Sampler0", texture)
 							.withTexture("GlintSampler", itemId)
 							.setTextureTransform(TextureTransform.GLINT_TEXTURING)
@@ -91,7 +93,7 @@ public record GlintLayers(
 		);
 		Function<Identifier, RenderType> itemCutoutGlintSpecial = Util.memoize(
 				texture -> {
-					RenderSetup state = RenderSetup.builder(RenderPipelines.ITEM_CUTOUT_GLINT_SPECIAL)
+					RenderSetup state = RenderSetup.nonOitBuilder(RenderPipelines.item(new RenderPipelines.ItemParameters(ItemRenderPipelineVariant.CUTOUT_GLINT_SPECIAL, null)))
 							.withTexture("Sampler0", texture)
 							.withTexture("GlintSampler", itemId)
 							.setTextureTransform(TextureTransform.GLINT_TEXTURING)
@@ -105,8 +107,7 @@ public record GlintLayers(
 		);
 		Function<Identifier, RenderType> itemTranslucentGlint = Util.memoize(
 				texture -> {
-					RenderSetup state = RenderSetup.builder(RenderPipelines.ITEM_TRANSLUCENT_GLINT)
-							.setOitPipelines(RenderPipelines.OIT_ITEM_GLINT)
+					RenderSetup state = RenderSetup.builder(stage -> RenderPipelines.item(new RenderPipelines.ItemParameters(ItemRenderPipelineVariant.TRANSLUCENT_GLINT, stage)))
 							.withTexture("Sampler0", texture)
 							.withTexture("GlintSampler", itemId)
 							.setTextureTransform(TextureTransform.GLINT_TEXTURING)
@@ -121,8 +122,7 @@ public record GlintLayers(
 		);
 		Function<Identifier, RenderType> itemTranslucentGlintSpecial = Util.memoize(
 				texture -> {
-					RenderSetup state = RenderSetup.builder(RenderPipelines.ITEM_TRANSLUCENT_GLINT_SPECIAL)
-							.setOitPipelines(RenderPipelines.OIT_ITEM_GLINT_SPECIAL)
+					RenderSetup state = RenderSetup.builder(stage -> RenderPipelines.item(new RenderPipelines.ItemParameters(ItemRenderPipelineVariant.TRANSLUCENT_GLINT_SPECIAL, stage)))
 							.withTexture("Sampler0", texture)
 							.withTexture("GlintSampler", itemId)
 							.setTextureTransform(TextureTransform.GLINT_TEXTURING)
@@ -137,7 +137,7 @@ public record GlintLayers(
 		);
 		RenderType patternedShieldGlint = RenderType.create(
 				"patterned_shield_glint_" + color.getName(),
-				RenderSetup.builder(RenderPipelines.GLINT)
+				RenderSetup.nonOitBuilder(RenderPipelines.GLINT)
 						.withTexture("Sampler0", itemId)
 						.setTextureTransform(TextureTransform.ENTITY_GLINT_TEXTURING)
 						.withForcedSolidModelPhase()
@@ -145,7 +145,7 @@ public record GlintLayers(
 		);
 		RenderType trimmedArmorGlint = RenderType.create(
 				"trimmed_armor_glint_" + color.getName(),
-				RenderSetup.builder(RenderPipelines.GLINT)
+				RenderSetup.nonOitBuilder(RenderPipelines.GLINT)
 						.withTexture("Sampler0", armorId)
 						.setTextureTransform(TextureTransform.ARMOR_ENTITY_GLINT_TEXTURING)
 						.setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)

@@ -2,7 +2,6 @@ package moriyashiine.strawberrylib.fabric.impl.mixin.event.client.replacecontext
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import moriyashiine.strawberrylib.api.event.client.ReplaceContextualInfoEvent;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -24,7 +23,7 @@ public class HudMixin {
 	private Minecraft minecraft;
 
 	@Inject(method = "extractHotbarAndDecorations", at = @At("HEAD"))
-	private void slib$replaceContextualInfo(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+	private void slib$replaceContextualInfo(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		disable = minecraft.player != null && ReplaceContextualInfoEvent.EVENT.invoker().getInfo(minecraft.player) != null;
 	}
 
