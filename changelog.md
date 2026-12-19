@@ -1,4 +1,12 @@
 ------------------------------------------------------
+Version 26.4-r1
+------------------------------------------------------
+- update to 26.4
+- add client registries module
+- add block sound collection util method
+- add more sound util methods
+
+------------------------------------------------------
 Version 26.3-r2
 ------------------------------------------------------
 - model replacements can now decide if they want ambient sounds to play
