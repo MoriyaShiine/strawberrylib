@@ -111,6 +111,6 @@ public final class SLibClientUtils {
 	}
 
 	public static List<Component> wrapText(Component text) {
-		return wrapText(text, 192);
+		return wrapText(text, 170);
 	}
 }
